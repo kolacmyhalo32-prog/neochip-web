@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NeoChip">
+<meta name="theme-color" content="#F9FAFB">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NeoChip</title>
+<style>
+:root {
+  --primary: #2563EB;
+  --secondary: #10B981;
+  --bg: #F9FAFB;
+  --surface: #FFFFFF;
+  --surface-2: #F3F4F6;
+  --text: #111827;
+  --text-dim: #6B7280;
+  --red: #EF4444;
+  --orange: #FFA000;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+}
+body { padding-bottom: calc(64px + var(--safe-bottom)); }
+
+/* Header */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  padding: calc(var(--safe-top) + 12px) 16px 12px;
+  background: rgba(249,250,251,0.85);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+.refresh-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.refresh-btn:active { transform: scale(0.92); }
+
+/* Content */
+.content { padding: 16px; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Search */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-input {
+  width: 100%; padding: 12px 12px 12px 40px;
+  border: 1px solid #E5E7EB; border-radius: 12px;
+  background: var(--surface); font-size: 16px; outline: none;
+  font-family: inherit;
+}
+.search-input:focus { border-color: var(--primary); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
+
+/* Summary card */
+.summary-card {
+  border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.summary-card.blue { background: linear-gradient(135deg, #2563EB, #3B82F6); }
+.summary-card.green { background: linear-gradient(135deg, #10B981, #059669); }
+.summary-card .label { font-size: 13px; opacity: 0.85; }
+.summary-card .value { font-size: 26px; font-weight: 700; margin-top: 2px; }
+.summary-card .col { display: flex; flex-direction: column; }
+.summary-card .col.right { align-items: flex-end; }
+
+/* Budget row */
+.budget-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.budget-mini {
+  border-radius: 16px; padding: 16px; color: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+}
+.budget-mini.blue { background: linear-gradient(135deg, #2563EB, #3B82F6); }
+.budget-mini.green { background: linear-gradient(135deg, #10B981, #059669); }
+.budget-mini .l { font-size: 12px; opacity: 0.85; }
+.budget-mini .v { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+/* Card (disk) */
+.disk-card {
+  background: var(--surface); border-radius: 16px;
+  padding: 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border: 2px solid transparent;
+}
+.disk-card.warn { border-color: var(--orange); }
+.disk-card.danger { border-color: var(--red); }
+.disk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.disk-model { font-weight: 700; font-size: 16px; }
+.disk-serial { font-size: 12px; color: var(--primary); margin-top: 2px; cursor: pointer; }
+.disk-price { font-weight: 700; font-size: 18px; color: var(--primary); white-space: nowrap; }
+.disk-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.status-badge {
+  padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  color: #fff; border: none; cursor: pointer; font-family: inherit;
+}
+.status-green { background: var(--secondary); }
+.status-red { background: var(--red); }
+.status-blue { background: var(--primary); }
+.status-orange { background: var(--orange); }
+.days-badge { font-size: 13px; font-weight: 700; margin-left: 10px; }
+.days-orange { color: var(--orange); }
+.days-red { color: var(--red); }
+.disk-volume { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+
+/* Platform chips */
+.platforms { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.chip-k { background: #E0F2FE; color: #0369A1; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.chip-b { background: #FCE7F3; color: #BE185D; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.chip-x { cursor: pointer; font-weight: 700; opacity: 0.7; }
+.chip-add { color: var(--text-dim); font-size: 11px; cursor: pointer; padding: 4px 8px; }
+
+/* Discount button */
+.discount-btn {
+  width: 100%; margin-top: 12px; padding: 10px;
+  border: none; border-radius: 8px; font-weight: 700; font-size: 14px;
+  cursor: pointer; font-family: inherit;
+}
+.discount-btn.orange { background: rgba(255,160,0,0.1); color: var(--orange); }
+.discount-btn.red { background: rgba(239,68,68,0.1); color: var(--red); }
+
+/* Track box */
+.track-box {
+  margin-top: 12px; padding: 10px; border-radius: 8px;
+  background: var(--surface-2); display: flex; justify-content: space-between;
+  font-size: 13px;
+}
+.track-num { color: var(--primary); font-weight: 500; }
+.track-date { color: var(--text-dim); font-size: 12px; }
+
+/* Buttons */
+.btn-purple {
+  width: 100%; padding: 14px; border: none; border-radius: 12px;
+  background: #9C27B0; color: #fff; font-weight: 700; font-size: 16px;
+  cursor: pointer; font-family: inherit; margin-bottom: 16px;
+}
+.btn-purple:active { transform: scale(0.98); }
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0,0,0,0.06);
+  display: flex; padding-bottom: var(--safe-bottom);
+}
+.nav-item {
+  flex: 1; padding: 10px 0 8px; border: none; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; color: var(--text-dim); cursor: pointer;
+  font-family: inherit;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item .icon { font-size: 22px; line-height: 1; }
+
+/* Loading */
+.loading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 0; gap: 16px;
+}
+.spinner {
+  width: 40px; height: 40px; border: 4px solid #E5E7EB;
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Modal / sheet */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 200; display: none; align-items: flex-end;
+}
+.overlay.show { display: flex; animation: fadeIn 0.15s; }
+.sheet {
+  background: var(--surface); width: 100%;
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  animation: slideUp 0.25s cubic-bezier(0.32,0.72,0,1);
+  max-height: 85vh; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet h3 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+.sheet-item {
+  padding: 14px 0; font-size: 16px; cursor: pointer;
+  border-bottom: 1px solid #F3F4F6;
+  display: flex; align-items: center; gap: 10px;
+}
+.sheet-item:last-child { border-bottom: none; }
+.sheet-item.active { color: var(--primary); font-weight: 600; }
+.sheet-input {
+  width: 100%; padding: 12px; border: 1px solid #E5E7EB;
+  border-radius: 10px; font-size: 16px; margin-top: 8px;
+  font-family: inherit; outline: none;
+}
+.sheet-input:focus { border-color: var(--primary); }
+.sheet-btns { display: flex; gap: 8px; margin-top: 16px; }
+.sheet-btns button {
+  flex: 1; padding: 12px; border: none; border-radius: 10px;
+  font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit;
+}
+.btn-cancel { background: var(--surface-2); color: var(--text); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-purple-2 { background: #9C27B0; color: #fff; }
+
+/* Stats */
+.section-title { font-weight: 700; font-size: 18px; margin: 8px 0 12px; }
+.section-title.primary { color: var(--primary); }
+.section-title.red { color: var(--red); }
+.white-card {
+  background: var(--surface); border-radius: 16px; padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px;
+}
+.stat-row {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid #F3F4F6; font-size: 16px;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row .count { font-weight: 700; }
+.chart-wrap { height: 250px; position: relative; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(80px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(17,24,39,0.92); color: #fff;
+  padding: 10px 18px; border-radius: 20px; font-size: 14px;
+  opacity: 0; transition: all 0.25s; z-index: 300;
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Pull to refresh */
+.ptr {
+  position: fixed; top: calc(var(--safe-top) + 8px); left: 50%;
+  transform: translateX(-50%) scale(0); z-index: 150;
+  background: var(--surface); border-radius: 50%;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: transform 0.2s;
+}
+.ptr.show { transform: translateX(-50%) scale(1); }
+.ptr .spinner { width: 20px; height: 20px; border-width: 2px; }
+
+.empty { text-align: center; color: var(--text-dim); padding: 40px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 id="headerTitle">Мой Склад</h1>
+  <button class="refresh-btn" onclick="loadData(true)">↻</button>
+</div>
+
+<div class="ptr" id="ptr"><div class="spinner"></div></div>
+
+<div class="content" id="content">
+  <div class="loading"><div class="spinner"></div><div>Загрузка...</div></div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="0" onclick="switchTab(0)">
+    <span class="icon">📦</span><span>Склад</span>
+  </button>
+  <button class="nav-item" data-tab="1" onclick="switchTab(1)">
+    <span class="icon">🚚</span><span>Доставка</span>
+  </button>
+  <button class="nav-item" data-tab="2" onclick="switchTab(2)">
+    <span class="icon">💰</span><span>Бюджет</span>
+  </button>
+  <button class="nav-item" data-tab="3" onclick="switchTab(3)">
+    <span class="icon">📊</span><span>Статистика</span>
+  </button>
+</nav>
+
+<div class="overlay" id="overlay" onclick="closeSheet(event)">
+  <div class="sheet" id="sheet" onclick="event.stopPropagation()"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+const SHEET_ID = '1MQby8Zz7ZGD1GkqiULE0lEASqz4yJxRHKRqXu8OkwsI';
+const CSV_SKLAD = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+const CSV_VYR = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1324217853`;
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGycq2RUGPugfqkFXtBrJvDRVyleawRjsITfqXorwJaApZMzmMHOHPzFxDhTauYaUqbQ/exec';
+
+// ===== STATE =====
+let state = {
+  disks: [],
+  withdrawnBusiness: 0,
+  withdrawnSalary: 0,
+  selectedTab: 0,
+  searchQuery: '',
+  isLoading: true,
+};
+
+// ===== UTILS =====
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function parseNum(s) {
+  if (!s) return 0;
+  const clean = String(s).replace(/[^0-9,.]/g, '');
+  let normalized = clean;
+  if (clean.includes(',') && clean.includes('.')) {
+    normalized = clean.replace(/\./g, '').replace(',', '.');
+  } else {
+    normalized = clean.replace(',', '.');
+  }
+  return parseFloat(normalized) || 0;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function parseCSVLine(line) {
+  const re = /,(?=(?:[^"]*"[^"]*")*[^"]*$)/;
+  return line.split(re).map(s => s.replace(/"/g, '').trim());
+}
+
+// ===== DATA LOADING =====
+async function loadData(showToast = false) {
+  if (showToast) document.getElementById('ptr').classList.add('show');
+  try {
+    const resSklad = await fetch(CSV_SKLAD, { cache: 'no-store' });
+    const text = await resSklad.text();
+    const rows = text.split('\n').map(r => r.trim()).filter(Boolean);
+    const dataRows = rows.slice(1);
+
+    const disks = [];
+    for (const row of dataRows) {
+      const cols = parseCSVLine(row);
+      if (cols.length > 3 && cols[2]) {
+        disks.push({
+          serial: cols[0] || '',
+          model: cols[1] || '',
+          volume: cols[2] || '',
+          purchasePrice: cols[3] || '0',
+          status: cols[4] || '',
+          price: cols[5] || '',
+          platformK: cols[9] || '',
+          platformB: cols[10] || '',
+          trackNumber: cols[11] || '',
+          date: cols[12] || '',
+          dateAdded: cols[13] || '',
+        });
+      }
+    }
+    state.disks = disks;
+
+    // Выручка
+    try {
+      const resVyr = await fetch(CSV_VYR, { cache: 'no-store' });
+      const vtext = await resVyr.text();
+      const vrows = vtext.split('\n').map(r => r.trim()).filter(Boolean).slice(1);
+      let bSum = 0, sSum = 0;
+      for (const row of vrows) {
+        const cols = row.split(',');
+        if (cols.length > 1) {
+          const amount = parseNum(cols[1]);
+          const comment = (cols[2] || '').toLowerCase();
+          if (comment.includes('заработ') || comment.includes('карман')) sSum += amount;
+          else bSum += amount;
+        }
+      }
+      state.withdrawnBusiness = bSum;
+      state.withdrawnSalary = sSum;
+    } catch (e) { console.warn('vyr', e); }
+
+    // Кэш
+    localStorage.setItem('neochip_cache', JSON.stringify({
+      disks: state.disks,
+      withdrawnBusiness: state.withdrawnBusiness,
+      withdrawnSalary: state.withdrawnSalary,
+      ts: Date.now()
+    }));
+
+    state.isLoading = false;
+    render();
+    if (showToast) toast('Обновлено ✓');
+  } catch (e) {
+    console.error(e);
+    const cached = localStorage.getItem('neochip_cache');
+    if (cached) {
+      try {
+        const c = JSON.parse(cached);
+        state.disks = c.disks || [];
+        state.withdrawnBusiness = c.withdrawnBusiness || 0;
+        state.withdrawnSalary = c.withdrawnSalary || 0;
+        state.isLoading = false;
+        render();
+        toast('Офлайн — показаны сохранённые данные');
+      } catch {}
+    } else {
+      document.getElementById('content').innerHTML = `<div class="empty">Нет сети и нет кэша.<br>Подключитесь к интернету.</div>`;
+    }
+  } finally {
+    document.getElementById('ptr').classList.remove('show');
+  }
+}
+
+// ===== API (write) =====
+async function apiPost(payload) {
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    return true;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
+}
+
+async function updateStatus(serial, value) {
+  toast('Отправка...');
+  await apiPost({ spreadsheetId: SHEET_ID, sheetName: 'Склад', serial, action: 'status', value });
+  toast('Обновлено ✓');
+  setTimeout(() => loadData(), 1500);
+}
+
+async function updatePlatform(serial, action, value) {
+  toast('Отправка...');
+  await apiPost({ spreadsheetId: SHEET_ID, sheetName: 'Склад', serial, action, value });
+  toast('Обновлено ✓');
+  setTimeout(() => loadData(), 1500);
+}
+
+async function withdrawMoney(amount, comment) {
+  toast('Забираем...');
+  await apiPost({ spreadsheetId: SHEET_ID, sheetName: 'Склад', action: 'withdraw', value: String(amount), comment });
+  toast('Забрано ✓');
+  setTimeout(() => loadData(), 1500);
+}
+
+// ===== TABS =====
+function switchTab(n) {
+  state.selectedTab = n;
+  render();
+}
+
+// ===== RENDER =====
+function render() {
+  const tab = state.selectedTab;
+  const titles = ['Мой Склад', 'Доставка', 'Бюджет', 'Статистика'];
+  document.getElementById('headerTitle').textContent = titles[tab];
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', +el.dataset.tab === tab);
+  });
+  const content = document.getElementById('content');
+  if (state.isLoading) {
+    content.innerHTML = '<div class="loading"><div class="spinner"></div><div>Загрузка...</div></div>';
+    return;
+  }
+  if (tab === 0) renderWarehouse(content);
+  else if (tab === 1) renderDelivery(content);
+  else if (tab === 2) renderBudget(content);
+  else if (tab === 3) renderStats(content);
+}
+
+// ===== DISK CARD =====
+function diskCardHTML(d, showTrack) {
+  const today = new Date();
+  let days = 0, border = '', textColor = '', discount = 0;
+  const m = (d.dateAdded || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (m) {
+    const dt = new Date(+m[3], +m[2] - 1, +m[1]);
+    days = Math.floor((today - dt) / 86400000);
+    if (d.status.toLowerCase().includes('наличии')) {
+      if (days >= 21) { border = 'danger'; textColor = 'days-red'; discount = 20; }
+      else if (days >= 14) { border = 'warn'; textColor = 'days-orange'; discount = 10; }
+    }
+  }
+
+  const st = d.status.toLowerCase();
+  let badgeClass = 'status-orange';
+  if (st.includes('продан')) badgeClass = 'status-green';
+  else if (st.includes('тревога')) badgeClass = 'status-red';
+  else if (st.includes('работе')) badgeClass = 'status-blue';
+
+  const serialShort = esc(d.serial);
+  const price = parseNum(d.price);
+
+  return `
+    <div class="disk-card ${border}">
+      <div class="disk-head">
+        <div>
+          <div class="disk-model">${esc(d.model || 'Без названия')}</div>
+          ${d.serial ? `<div class="disk-serial" onclick="copySerial('${serialShort}')">S/N: ${serialShort}</div>` : ''}
+        </div>
+        <div class="disk-price">${Math.round(price)} ₽</div>
+      </div>
+      <div class="disk-row">
+        <div>
+          <button class="status-badge ${badgeClass}" onclick="openStatusSheet('${serialShort}')">${esc(d.status)}</button>
+          ${border ? `<span class="days-badge ${textColor}">🔥 ${days} дн.</span>` : ''}
+        </div>
+        <div class="disk-volume">${esc(d.volume)} ГБ</div>
+      </div>
+      <div class="platforms">
+        ${d.platformK
+          ? `<span class="chip-k">${esc(d.platformK)} <span class="chip-x" onclick="updatePlatform('${serialShort}','platformK','')">×</span></span>`
+          : `<span class="chip-add" onclick="openPlatformSheet('${serialShort}','platformK')">+ K</span>`}
+        ${d.platformB
+          ? `<span class="chip-b">${esc(d.platformB)} <span class="chip-x" onclick="updatePlatform('${serialShort}','platformB','')">×</span></span>`
+          : `<span class="chip-add" onclick="openPlatformSheet('${serialShort}','platformB')">+ B</span>`}
+      </div>
+      ${discount > 0 ? `<button class="discount-btn ${discount === 20 ? 'red' : 'orange'}" onclick="openDiscount('${serialShort}', ${discount}, ${price})">🏷️ Скидка -${discount}%</button>` : ''}
+      ${showTrack && d.trackNumber ? `
+        <div class="track-box">
+          <span class="track-num">${esc(d.trackNumber)}</span>
+          <span class="track-date">${esc(d.date)}</span>
+        </div>` : ''}
+    </div>
+  `;
+}
+
+// ===== WAREHOUSE =====
+function renderWarehouse(root) {
+  let list = state.disks.filter(d => d.status.toLowerCase().includes('наличии'));
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    list = list.filter(d => d.model.toLowerCase().includes(q) || d.serial.toLowerCase().includes(q));
+  }
+  const totalValue = list.reduce((s, d) => s + parseNum(d.price), 0);
+
+  root.innerHTML = `
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" placeholder="Поиск по модели или S/N..."
+        value="${esc(state.searchQuery)}"
+        oninput="state.searchQuery=this.value; render();">
+    </div>
+    <div class="summary-card blue">
+      <div class="col">
+        <div class="label">Найдено</div>
+        <div class="value">${list.length} шт.</div>
+      </div>
+      <div class="col right">
+        <div class="label">Стоимость</div>
+        <div class="value">${Math.round(totalValue)} ₽</div>
+      </div>
+    </div>
+    ${list.length === 0 ? '<div class="empty">Ничего не найдено</div>' : list.map(d => diskCardHTML(d, false)).join('')}
+  `;
+}
+
+// ===== DELIVERY =====
+function renderDelivery(root) {
+  const shipping = state.disks.filter(d => d.status.toLowerCase().includes('едет'));
+  const total = shipping.reduce((s, d) => s + parseNum(d.price), 0);
+  root.innerHTML = `
+    <div class="summary-card green">
+      <div class="col">
+        <div class="label">В пути</div>
+        <div class="value">${shipping.length} шт.</div>
+      </div>
+      <div class="col right">
+        <div class="label">На сумму</div>
+        <div class="value">${Math.round(total)} ₽</div>
+      </div>
+    </div>
+    ${shipping.length === 0 ? '<div class="empty">Нет дисков в пути</div>' : shipping.map(d => diskCardHTML(d, true)).join('')}
+  `;
+}
+
+// ===== BUDGET =====
+function renderBudget(root) {
+  const completed = state.disks.filter(d => d.status.toLowerCase().includes('завершен'));
+  const totalProfit = completed.reduce((s, d) => s + parseNum(d.price), 0);
+
+  let totalCosts = 0;
+  for (const d of state.disks) {
+    const st = d.status.toLowerCase();
+    const pp = parseNum(d.purchasePrice);
+    if ((!st.includes('наличии') && !st.includes('завершен')) || pp > 0) {
+      totalCosts += pp;
+    }
+  }
+
+  const salaryPercent = 0.35;
+  const businessPercent = 0.65;
+  const baseSalary = totalProfit * salaryPercent;
+  const balanceSalary = baseSalary - state.withdrawnSalary;
+  const baseBusiness = totalProfit - baseSalary - totalCosts;
+  const balanceBusiness = baseBusiness - state.withdrawnBusiness;
+  const totalBalance = balanceBusiness + balanceSalary;
+
+  root.innerHTML = `
+    <div class="budget-row">
+      <div class="budget-mini blue">
+        <div class="l">Оборот</div>
+        <div class="v">${Math.round(balanceBusiness)} ₽</div>
+      </div>
+      <div class="budget-mini green">
+        <div class="l">Заработок</div>
+        <div class="v">${Math.round(balanceSalary)} ₽</div>
+      </div>
+    </div>
+    <div class="white-card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:12px;color:var(--text-dim)">Общий баланс</div>
+        <div style="font-size:28px;font-weight:700">${Math.round(totalBalance)} ₽</div>
+      </div>
+    </div>
+    <button class="btn-purple" onclick="openWithdrawSheet()">💳 Забрать средства</button>
+    <div class="section-title">Детализация по завершённым:</div>
+    ${completed.length === 0 ? '<div class="empty">Пока нет завершённых</div>' : completed.map(d => {
+      const price = parseNum(d.price);
+      return `
+        <div class="disk-card">
+          <div class="disk-head">
+            <div class="disk-model">${esc(d.model || 'Без названия')}</div>
+            <div class="disk-volume">${esc(d.volume)} ГБ</div>
+          </div>
+          <div style="font-size:14px;color:var(--text-dim);margin:8px 0">
+            Цена: ${Math.round(price)} ₽
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <div>
+              <div style="font-size:11px;color:var(--text-dim)">Оборот</div>
+              <div style="font-size:14px;font-weight:700;color:var(--primary)">${Math.round(price * businessPercent)} ₽</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-dim)">Заработок</div>
+              <div style="font-size:14px;font-weight:700;color:var(--secondary)">${Math.round(price * salaryPercent)} ₽</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+// ===== STATS =====
+function renderStats(root) {
+  const normalStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && !d.status.toLowerCase().includes('тревога'));
+  const alarmStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && d.status.toLowerCase().includes('тревога'));
+  const completed = state.disks.filter(d => d.status.toLowerCase().includes('завершен'));
+  const allSold = state.disks.filter(d => d.status.toLowerCase().includes('продан') || d.status.toLowerCase().includes('завершен'));
+
+  const groupByVol = arr => {
+    const m = {};
+    arr.forEach(d => { m[d.volume] = (m[d.volume] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => (+a[0] || 0) - (+b[0] || 0));
+  };
+
+  const soldGrouped = (() => {
+    const m = {};
+    allSold.forEach(d => { m[d.volume] = (m[d.volume] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  })();
+
+  const salesByDate = {};
+  const parseDate = s => {
+    const m = (s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (!m) return null;
+    return new Date(+m[3], +m[2] - 1, +m[1]);
+  };
+  for (const d of completed) {
+    const dt = parseDate(d.date) || parseDate(d.dateAdded);
+    if (dt) {
+      const key = `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')}`;
+      salesByDate[key] = (salesByDate[key] || 0) + 1;
+    }
+  }
+  const sortedDates = Object.entries(salesByDate).sort((a, b) => {
+    const [da, ma] = a[0].split('.').map(Number);
+    const [db, mb] = b[0].split('.').map(Number);
+    return ma - mb || da - db;
+  });
+
+  const normalGrouped = groupByVol(normalStock);
+  const alarmGrouped = groupByVol(alarmStock);
+
+  root.innerHTML = `
+    <div class="section-title">График продаж (шт.)</div>
+    <div class="white-card">
+      ${sortedDates.length === 0
+        ? '<div class="empty">Пока нет проданных дисков</div>'
+        : `<div class="chart-wrap"><canvas id="salesChart"></canvas></div>`}
+    </div>
+    <div class="section-title primary">Топ по продажам (что закупать)</div>
+    <div class="white-card">
+      ${soldGrouped.length === 0 ? '<div class="empty">Пока нет данных о продажах</div>' : soldGrouped.map(([vol, cnt], i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '  ';
+        return `<div class="stat-row"><span>${medal} ${esc(vol)} ГБ</span><span class="count" style="color:var(--primary)">${cnt} шт.</span></div>`;
+      }).join('')}
+    </div>
+    <div class="section-title primary">Нормальные (в наличии)</div>
+    <div class="white-card">
+      ${normalGrouped.length === 0 ? '<div class="empty">Нет</div>' : normalGrouped.map(([vol, cnt]) =>
+        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--secondary)">${cnt} шт.</span></div>`
+      ).join('')}
+    </div>
+    <div class="section-title red">Тревожные (в наличии)</div>
+    <div class="white-card">
+      ${alarmGrouped.length === 0 ? '<div class="empty">Нет</div>' : alarmGrouped.map(([vol, cnt]) =>
+        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--red)">${cnt} шт.</span></div>`
+      ).join('')}
+    </div>
+  `;
+
+  if (sortedDates.length > 0) {
+    requestAnimationFrame(() => drawChart(sortedDates));
+  }
+}
+
+// Простой bar chart на canvas (без внешних библиотек — работает офлайн)
+function drawChart(entries) {
+  const canvas = document.getElementById('salesChart');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 30, padR = 10, padT = 20, padB = 30;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const maxVal = Math.max(...entries.map(e => e[1]), 1);
+  const steps = Math.min(maxVal, 5);
+  const stepVal = Math.ceil(maxVal / steps);
+  const yMax = stepVal * steps;
+
+  // Горизонтальная сетка
+  ctx.strokeStyle = '#E5E7EB';
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = '11px -apple-system, sans-serif';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= steps; i++) {
+    const y = padT + chartH - (i / steps) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(i * stepVal), padL - 6, y);
+  }
+
+  // Бары
+  const barW = Math.min(40, chartW / entries.length * 0.7);
+  const gap = (chartW - barW * entries.length) / (entries.length + 1);
+  entries.forEach(([label, val], i) => {
+    const x = padL + gap + i * (barW + gap);
+    const barH = (val / yMax) * chartH;
+    const y = padT + chartH - barH;
+    const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+    grad.addColorStop(0, '#3B82F6');
+    grad.addColorStop(1, '#2563EB');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    const r = Math.min(6, barW / 2);
+    ctx.moveTo(x, y + barH);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.lineTo(x + barW - r, y);
+    ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+    ctx.lineTo(x + barW, y + barH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Значение над баром
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(String(val), x + barW / 2, y - 4);
+
+    // Подпись
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText(label, x + barW / 2, padT + chartH + 6);
+  });
+}
+
+// ===== ACTIONS =====
+function copySerial(sn) {
+  navigator.clipboard?.writeText(sn).then(() => toast('Серийник скопирован'));
+}
+
+function openStatusSheet(serial) {
+  const sheet = document.getElementById('sheet');
+  const options = [
+    ['В наличии', 'наличии'],
+    ['Продан (едет)', 'едет'],
+    ['Продан (завершен)', 'завершен'],
+    ['В наличии (тревога)', 'тревога'],
+    ['В работе', 'работе'],
+  ];
+  sheet.innerHTML = `
+    <h3>Выбрать статус</h3>
+    ${options.map(([txt]) => `<div class="sheet-item" onclick="closeSheet(); updateStatus('${esc(serial)}', '${txt}')">${txt}</div>`).join('')}
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openPlatformSheet(serial, action) {
+  const sheet = document.getElementById('sheet');
+  const opts = ['Авито', 'Вб', 'Авито/Вб'];
+  sheet.innerHTML = `
+    <h3>Выбрать площадку</h3>
+    ${opts.map(txt => `<div class="sheet-item" onclick="closeSheet(); updatePlatform('${esc(serial)}', '${action}', '${txt}')">${txt}</div>`).join('')}
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openDiscount(serial, pct, price) {
+  const newPrice = Math.round(price * (1 - pct / 100));
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <h3>Скидка -${pct}%</h3>
+    <div style="font-size:14px;color:var(--text-dim)">Текущая цена: ${Math.round(price)} ₽</div>
+    <div style="font-size:16px;font-weight:700;margin-top:12px">Новая цена:</div>
+    <div style="font-size:36px;font-weight:800;color:${pct===20?'var(--red)':'var(--orange)'};margin:4px 0">${newPrice} ₽</div>
+    <div style="font-size:12px;color:var(--text-dim)">Нажми, чтобы скопировать новую цену</div>
+    <div class="sheet-btns">
+      <button class="btn-cancel" onclick="closeSheet()">Отмена</button>
+      <button class="btn-primary" onclick="navigator.clipboard?.writeText('${newPrice}'); closeSheet(); toast('Цена ${newPrice} скопирована')">Скопировать</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openWithdrawSheet() {
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <h3>Забрать средства</h3>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button id="wdSalary" class="btn-primary" onclick="setWithdrawType('Заработок')" style="flex:1;padding:10px">Заработок</button>
+      <button id="wdBusiness" class="btn-cancel" onclick="setWithdrawType('Оборот')" style="flex:1;padding:10px">На закупку</button>
+    </div>
+    <input class="sheet-input" id="wdAmount" type="number" inputmode="decimal" placeholder="Сумма (₽)">
+    <div class="sheet-btns">
+      <button class="btn-cancel" onclick="closeSheet()">Отмена</button>
+      <button class="btn-purple-2" onclick="confirmWithdraw()">Забрать</button>
+    </div>
+  `;
+  window._withdrawType = 'Заработок';
+  document.getElementById('overlay').classList.add('show');
+}
+
+function setWithdrawType(t) {
+  window._withdrawType = t;
+  const s = document.getElementById('wdSalary');
+  const b = document.getElementById('wdBusiness');
+  if (!s || !b) return;
+  s.className = t === 'Заработок' ? 'btn-primary' : 'btn-cancel';
+  b.className = t === 'Оборот' ? 'btn-primary' : 'btn-cancel';
+  s.style.padding = b.style.padding = '10px';
+  s.style.flex = b.style.flex = '1';
+}
+
+function confirmWithdraw() {
+  const amt = parseFloat(document.getElementById('wdAmount').value);
+  if (!amt || amt <= 0) { toast('Введи сумму больше нуля'); return; }
+  closeSheet();
+  withdrawMoney(amt, window._withdrawType);
+}
+
+function closeSheet(e) {
+  if (e && e.target && e.target.id === 'sheet') return;
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ===== INIT =====
+loadData();
+
+// Перерисовка графика при ресайзе
+window.addEventListener('resize', () => {
+  if (state.selectedTab === 3 && !state.isLoading) render();
+});
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
