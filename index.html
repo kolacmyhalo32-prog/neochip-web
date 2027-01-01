@@ -543,6 +543,7 @@ function diskCardHTML(d, showTrack) {
 }
 
 // ===== WAREHOUSE =====
+let _searchTimeout = null;
 function renderWarehouse(root) {
   let list = state.disks.filter(d => d.status.toLowerCase().includes('наличии'));
   if (state.searchQuery) {
@@ -551,25 +552,46 @@ function renderWarehouse(root) {
   }
   const totalValue = list.reduce((s, d) => s + parseNum(d.price), 0);
 
+  // Если поле поиска уже есть — обновляем только список и счётчики (не трогаем input!)
+  const existingInput = document.getElementById('searchInput');
+  if (existingInput) {
+    document.getElementById('whCount').textContent = `${list.length} шт.`;
+    document.getElementById('whTotal').textContent = `${Math.round(totalValue)} ₽`;
+    document.getElementById('whList').innerHTML = list.length === 0
+      ? '<div class="empty">Ничего не найдено</div>'
+      : list.map(d => diskCardHTML(d, false)).join('');
+    return;
+  }
+
+  // Первая отрисовка — создаём всё
   root.innerHTML = `
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input class="search-input" placeholder="Поиск по модели или S/N..."
+      <input id="searchInput" class="search-input" placeholder="Поиск по модели или S/N..."
         value="${esc(state.searchQuery)}"
-        oninput="state.searchQuery=this.value; render();">
+        oninput="onSearchInput(this.value)">
     </div>
     <div class="summary-card blue">
       <div class="col">
         <div class="label">Найдено</div>
-        <div class="value">${list.length} шт.</div>
+        <div class="value" id="whCount">${list.length} шт.</div>
       </div>
       <div class="col right">
         <div class="label">Стоимость</div>
-        <div class="value">${Math.round(totalValue)} ₽</div>
+        <div class="value" id="whTotal">${Math.round(totalValue)} ₽</div>
       </div>
     </div>
-    ${list.length === 0 ? '<div class="empty">Ничего не найдено</div>' : list.map(d => diskCardHTML(d, false)).join('')}
+    <div id="whList">
+      ${list.length === 0 ? '<div class="empty">Ничего не найдено</div>' : list.map(d => diskCardHTML(d, false)).join('')}
+    </div>
   `;
+}
+
+function onSearchInput(val) {
+  state.searchQuery = val;
+  // Небольшая задержка, чтобы не дёргать перерисовку на каждый символ
+  clearTimeout(_searchTimeout);
+  _searchTimeout = setTimeout(() => render(), 150);
 }
 
 // ===== DELIVERY =====
