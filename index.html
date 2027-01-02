@@ -54,18 +54,30 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .refresh-btn.spin { animation: spin 0.8s linear; }
 .refresh-btn:active { transform: scale(0.92); }
 
-/* ===== CONTENT + ANIM ===== */
-.content { padding: 16px; overflow-x: hidden; position: relative; }
+/* ===== CONTENT + ANIM (iOS-like) ===== */
+.content {
+  padding: 16px;
+  overflow-x: hidden;
+  position: relative;
+  will-change: transform, opacity;
+}
+/* Полноценный слайд на всю ширину, плавная кривая как в iOS */
 @keyframes slideFromRight {
-  from { opacity: 0; transform: translateX(40px); }
-  to   { opacity: 1; transform: translateX(0); }
+  0%   { opacity: 0; transform: translateX(100%); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes slideFromLeft {
-  from { opacity: 0; transform: translateX(-40px); }
-  to   { opacity: 1; transform: translateX(0); }
+  0%   { opacity: 0; transform: translateX(-100%); }
+  100% { opacity: 1; transform: translateX(0); }
 }
-#content.anim-right { animation: slideFromRight 0.28s cubic-bezier(0.32,0.72,0,1); }
-#content.anim-left  { animation: slideFromLeft  0.28s cubic-bezier(0.32,0.72,0,1); }
+#content.anim-right {
+  animation: slideFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#content.anim-left {
+  animation: slideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Во время анимации не дёргаем скролл */
+#content.anim-right, #content.anim-left { overflow: hidden; }
 
 /* ===== SWIPE-TO-REFRESH ===== */
 .ptr {
