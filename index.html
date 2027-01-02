@@ -890,7 +890,38 @@ loadData();
 window.addEventListener('resize', () => {
   if (state.selectedTab === 3 && !state.isLoading) render();
 });
+// ===== AUTO REFRESH =====
+let _autoRefreshTimer = null;
 
+function startAutoRefresh() {
+  stopAutoRefresh();
+  // Обновляем каждые 30 секунд
+  _autoRefreshTimer = setInterval(() => {
+    // Не обновляем, если пользователь сейчас ищет (клавиатура открыта)
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput && document.activeElement === searchInput) return;
+    // Не обновляем, если открыта шторка (модальное окно)
+    if (document.getElementById('overlay').classList.contains('show')) return;
+    loadData(); // без тоста, тихо
+  }, 30000);
+}
+
+function stopAutoRefresh() {
+  if (_autoRefreshTimer) {
+    clearInterval(_autoRefreshTimer);
+    _autoRefreshTimer = null;
+  }
+}
+
+// Обновляем при возврате в приложение (свернул → открыл)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    loadData(); // тихо перечитываем данные
+  }
+});
+
+// Запускаем автообновление после первой загрузки
+startAutoRefresh();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
