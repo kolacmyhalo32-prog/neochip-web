@@ -54,30 +54,28 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .refresh-btn.spin { animation: spin 0.8s linear; }
 .refresh-btn:active { transform: scale(0.92); }
 
-/* ===== CONTENT + ANIM (iOS-like) ===== */
+/* ===== CONTENT ===== */
 .content {
   padding: 16px;
   overflow-x: hidden;
   position: relative;
-  will-change: transform, opacity;
+  will-change: transform;
+  transform: translateX(0);
 }
-/* Полноценный слайд на всю ширину, плавная кривая как в iOS */
-@keyframes slideFromRight {
-  0%   { opacity: 0; transform: translateX(100%); }
-  100% { opacity: 1; transform: translateX(0); }
+/* Плавный доезд после отпускания пальца */
+.content.settle-right { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.content.settle-left  { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Финал переключения */
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
 }
-@keyframes slideFromLeft {
-  0%   { opacity: 0; transform: translateX(-100%); }
-  100% { opacity: 1; transform: translateX(0); }
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
 }
-#content.anim-right {
-  animation: slideFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#content.anim-left {
-  animation: slideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* Во время анимации не дёргаем скролл */
-#content.anim-right, #content.anim-left { overflow: hidden; }
+.content.finish-right { animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.content.finish-left  { animation: slideInLeft  0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* ===== SWIPE-TO-REFRESH ===== */
 .ptr {
@@ -103,7 +101,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .search-input:focus { border-color: var(--primary); }
 .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
 
-/* ===== SUMMARY CARD ===== */
+/* ===== SUMMARY ===== */
 .summary-card {
   border-radius: 16px; padding: 20px; margin-bottom: 16px;
   color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);
@@ -116,7 +114,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .summary-card .col { display: flex; flex-direction: column; }
 .summary-card .col.right { align-items: flex-end; }
 
-/* ===== BANK-STYLE BUDGET ===== */
+/* ===== BANK ===== */
 .bank-card {
   position: relative; border-radius: 22px; padding: 22px; margin-bottom: 18px;
   color: #fff;
@@ -203,7 +201,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .bank-action.purple .ico { background: rgba(156,39,176,0.12); color: #9C27B0; }
 .bank-action.blue .ico { background: rgba(37,99,235,0.12); color: var(--primary); }
 
-/* ===== DISK CARD ===== */
+/* ===== DISK ===== */
 .disk-card {
   background: var(--surface); border-radius: 16px;
   padding: 16px; margin-bottom: 12px;
@@ -271,83 +269,38 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .nav-item .icon { font-size: 22px; line-height: 1; transition: transform 0.2s; }
 .nav-item.active .icon { transform: scale(1.1); }
 
-/* ===== LOADING ===== */
-.loading {
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; padding: 80px 0; gap: 16px;
-}
-.spinner {
-  width: 40px; height: 40px; border: 4px solid #E5E7EB;
-  border-top-color: var(--primary); border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
+/* ===== LOADING / SHEET / STATS (без изменений) ===== */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 0; gap: 16px; }
+.spinner { width: 40px; height: 40px; border: 4px solid #E5E7EB; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* ===== MODAL / SHEET ===== */
-.overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-  z-index: 200; display: none; align-items: flex-end;
-}
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: flex-end; }
 .overlay.show { display: flex; animation: fadeIn 0.15s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.sheet {
-  background: var(--surface); width: 100%;
-  border-radius: 20px 20px 0 0;
-  padding: 20px 20px calc(20px + var(--safe-bottom));
-  animation: slideUp 0.25s cubic-bezier(0.32,0.72,0,1);
-  max-height: 85vh; overflow-y: auto;
-}
+.sheet { background: var(--surface); width: 100%; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + var(--safe-bottom)); animation: slideUp 0.25s cubic-bezier(0.32,0.72,0,1); max-height: 85vh; overflow-y: auto; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .sheet h3 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
-.sheet-item {
-  padding: 14px 0; font-size: 16px; cursor: pointer;
-  border-bottom: 1px solid #F3F4F6;
-  display: flex; align-items: center; gap: 10px;
-}
+.sheet-item { padding: 14px 0; font-size: 16px; cursor: pointer; border-bottom: 1px solid #F3F4F6; display: flex; align-items: center; gap: 10px; }
 .sheet-item:last-child { border-bottom: none; }
 .sheet-item.active { color: var(--primary); font-weight: 600; }
-.sheet-input {
-  width: 100%; padding: 12px; border: 1px solid #E5E7EB;
-  border-radius: 10px; font-size: 16px; margin-top: 8px;
-  font-family: inherit; outline: none;
-}
+.sheet-input { width: 100%; padding: 12px; border: 1px solid #E5E7EB; border-radius: 10px; font-size: 16px; margin-top: 8px; font-family: inherit; outline: none; }
 .sheet-input:focus { border-color: var(--primary); }
 .sheet-btns { display: flex; gap: 8px; margin-top: 16px; }
-.sheet-btns button {
-  flex: 1; padding: 12px; border: none; border-radius: 10px;
-  font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit;
-}
+.sheet-btns button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit; }
 .btn-cancel { background: var(--surface-2); color: var(--text); }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-purple-2 { background: #9C27B0; color: #fff; }
 
-/* ===== STATS ===== */
 .section-title { font-weight: 700; font-size: 18px; margin: 8px 0 12px; }
 .section-title.primary { color: var(--primary); }
 .section-title.red { color: var(--red); }
-.white-card {
-  background: var(--surface); border-radius: 16px; padding: 16px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px;
-}
-.stat-row {
-  display: flex; justify-content: space-between; padding: 8px 0;
-  border-bottom: 1px solid #F3F4F6; font-size: 16px;
-}
+.white-card { background: var(--surface); border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px; }
+.stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #F3F4F6; font-size: 16px; }
 .stat-row:last-child { border-bottom: none; }
 .stat-row .count { font-weight: 700; }
 .chart-wrap { height: 250px; position: relative; }
 
-/* ===== TOAST ===== */
-.toast {
-  position: fixed; left: 50%; bottom: calc(80px + var(--safe-bottom));
-  transform: translateX(-50%) translateY(20px);
-  background: rgba(17,24,39,0.92); color: #fff;
-  padding: 10px 18px; border-radius: 20px; font-size: 14px;
-  opacity: 0; transition: all 0.25s; z-index: 300;
-  pointer-events: none; white-space: nowrap;
-}
+.toast { position: fixed; left: 50%; bottom: calc(80px + var(--safe-bottom)); transform: translateX(-50%) translateY(20px); background: rgba(17,24,39,0.92); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: all 0.25s; z-index: 300; pointer-events: none; white-space: nowrap; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
 .empty { text-align: center; color: var(--text-dim); padding: 40px 0; }
 </style>
 </head>
@@ -404,11 +357,8 @@ function parseNum(s) {
   if (!s) return 0;
   const clean = String(s).replace(/[^0-9,.]/g, '');
   let normalized = clean;
-  if (clean.includes(',') && clean.includes('.')) {
-    normalized = clean.replace(/\./g, '').replace(',', '.');
-  } else {
-    normalized = clean.replace(',', '.');
-  }
+  if (clean.includes(',') && clean.includes('.')) normalized = clean.replace(/\./g, '').replace(',', '.');
+  else normalized = clean.replace(',', '.');
   return parseFloat(normalized) || 0;
 }
 
@@ -425,8 +375,7 @@ async function loadData(showToast = false) {
   if (showToast) {
     document.getElementById('ptr').classList.add('show');
     const btn = document.getElementById('refreshBtn');
-    if (btn) btn.classList.add('spin');
-    setTimeout(() => btn && btn.classList.remove('spin'), 800);
+    if (btn) { btn.classList.add('spin'); setTimeout(() => btn.classList.remove('spin'), 800); }
   }
   try {
     const resSklad = await fetch(CSV_SKLAD, { cache: 'no-store' });
@@ -507,16 +456,12 @@ async function loadData(showToast = false) {
 async function apiPost(payload) {
   try {
     await fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
+      method: 'POST', mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
     });
     return true;
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
+  } catch (e) { console.error(e); return false; }
 }
 
 async function updateStatus(serial, value) {
@@ -540,32 +485,13 @@ async function withdrawMoney(amount, comment) {
   setTimeout(() => loadData(), 1500);
 }
 
-// ===== TABS + ANIMATION =====
-let _tabAnimating = false;
-
-function switchTab(n, direction) {
+// ===== TABS =====
+function switchTab(n) {
   if (n < 0 || n > 3) return;
   if (state.selectedTab === n) return;
-  if (_tabAnimating) return;
-
-  if (!direction) {
-    direction = n > state.selectedTab ? 'right' : 'left';
-  }
-
   state.selectedTab = n;
   state.searchQuery = '';
   render();
-
-  const content = document.getElementById('content');
-  content.classList.remove('anim-left', 'anim-right');
-  void content.offsetWidth;
-  content.classList.add(direction === 'right' ? 'anim-right' : 'anim-left');
-
-  _tabAnimating = true;
-  setTimeout(() => {
-    content.classList.remove('anim-left', 'anim-right');
-    _tabAnimating = false;
-  }, 300);
 }
 
 function render() {
@@ -580,6 +506,8 @@ function render() {
     content.innerHTML = '<div class="loading"><div class="spinner"></div><div>Загрузка...</div></div>';
     return;
   }
+  content.style.transition = '';
+  content.style.transform = 'translateX(0)';
   content.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -589,6 +517,7 @@ function render() {
   else if (tab === 3) renderStats(content);
 }
 
+// ===== DISK CARD =====
 function diskCardHTML(d, showTrack) {
   const today = new Date();
   let days = 0, border = '', textColor = '', discount = 0;
@@ -601,7 +530,6 @@ function diskCardHTML(d, showTrack) {
       else if (days >= 14) { border = 'warn'; textColor = 'days-orange'; discount = 10; }
     }
   }
-
   const st = d.status.toLowerCase();
   let badgeClass = 'status-orange';
   if (st.includes('продан')) badgeClass = 'status-green';
@@ -713,7 +641,6 @@ function renderDelivery(root) {
   `;
 }
 
-// ===== BANK-STYLE BUDGET =====
 function renderBudget(root) {
   const completed = state.disks.filter(d => d.status.toLowerCase().includes('завершен'));
   const totalProfit = completed.reduce((s, d) => s + parseNum(d.price), 0);
@@ -722,19 +649,15 @@ function renderBudget(root) {
   for (const d of state.disks) {
     const st = d.status.toLowerCase();
     const pp = parseNum(d.purchasePrice);
-    if ((!st.includes('наличии') && !st.includes('завершен')) || pp > 0) {
-      totalCosts += pp;
-    }
+    if ((!st.includes('наличии') && !st.includes('завершен')) || pp > 0) totalCosts += pp;
   }
 
-  const salaryPercent = 0.35;
-  const businessPercent = 0.65;
+  const salaryPercent = 0.35, businessPercent = 0.65;
   const baseSalary = totalProfit * salaryPercent;
   const balanceSalary = baseSalary - state.withdrawnSalary;
   const baseBusiness = totalProfit - baseSalary - totalCosts;
   const balanceBusiness = baseBusiness - state.withdrawnBusiness;
   const totalBalance = balanceBusiness + balanceSalary;
-
   const year = new Date().getFullYear();
 
   root.innerHTML = `
@@ -750,7 +673,6 @@ function renderBudget(root) {
         <div class="bc-holder">NE OCHIP<br>${new Date().toLocaleDateString('ru-RU')}</div>
       </div>
     </div>
-
     <div class="bank-mini-row">
       <div class="bank-mini blue">
         <div class="l">Оборот</div>
@@ -761,18 +683,14 @@ function renderBudget(root) {
         <div class="v">${Math.round(balanceSalary).toLocaleString('ru-RU')} ₽</div>
       </div>
     </div>
-
     <div class="bank-actions">
       <button class="bank-action purple" onclick="openWithdrawSheet()">
-        <div class="ico">💳</div>
-        <div>Забрать</div>
+        <div class="ico">💳</div><div>Забрать</div>
       </button>
       <button class="bank-action blue" onclick="switchTab(3)">
-        <div class="ico">📊</div>
-        <div>Статистика</div>
+        <div class="ico">📊</div><div>Статистика</div>
       </button>
     </div>
-
     <div class="section-title">Детализация по завершённым:</div>
     ${completed.length === 0 ? '<div class="empty">Пока нет завершённых</div>' : completed.map(d => {
       const price = parseNum(d.price);
@@ -801,7 +719,6 @@ function renderBudget(root) {
   `;
 }
 
-// ===== STATS =====
 function renderStats(root) {
   const normalStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && !d.status.toLowerCase().includes('тревога'));
   const alarmStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && d.status.toLowerCase().includes('тревога'));
@@ -813,7 +730,6 @@ function renderStats(root) {
     arr.forEach(d => { m[d.volume] = (m[d.volume] || 0) + 1; });
     return Object.entries(m).sort((a, b) => (+a[0] || 0) - (+b[0] || 0));
   };
-
   const soldGrouped = (() => {
     const m = {};
     allSold.forEach(d => { m[d.volume] = (m[d.volume] || 0) + 1; });
@@ -823,8 +739,7 @@ function renderStats(root) {
   const salesByDate = {};
   const parseDate = s => {
     const m = (s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-    if (!m) return null;
-    return new Date(+m[3], +m[2] - 1, +m[1]);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
   };
   for (const d of completed) {
     const dt = parseDate(d.date) || parseDate(d.dateAdded);
@@ -838,16 +753,13 @@ function renderStats(root) {
     const [db, mb] = b[0].split('.').map(Number);
     return ma - mb || da - db;
   });
-
   const normalGrouped = groupByVol(normalStock);
   const alarmGrouped = groupByVol(alarmStock);
 
   root.innerHTML = `
     <div class="section-title">График продаж (шт.)</div>
     <div class="white-card">
-      ${sortedDates.length === 0
-        ? '<div class="empty">Пока нет проданных дисков</div>'
-        : `<div class="chart-wrap"><canvas id="salesChart"></canvas></div>`}
+      ${sortedDates.length === 0 ? '<div class="empty">Пока нет проданных дисков</div>' : `<div class="chart-wrap"><canvas id="salesChart"></canvas></div>`}
     </div>
     <div class="section-title primary">Топ по продажам (что закупать)</div>
     <div class="white-card">
@@ -859,20 +771,16 @@ function renderStats(root) {
     <div class="section-title primary">Нормальные (в наличии)</div>
     <div class="white-card">
       ${normalGrouped.length === 0 ? '<div class="empty">Нет</div>' : normalGrouped.map(([vol, cnt]) =>
-        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--secondary)">${cnt} шт.</span></div>`
-      ).join('')}
+        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--secondary)">${cnt} шт.</span></div>`).join('')}
     </div>
     <div class="section-title red">Тревожные (в наличии)</div>
     <div class="white-card">
       ${alarmGrouped.length === 0 ? '<div class="empty">Нет</div>' : alarmGrouped.map(([vol, cnt]) =>
-        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--red)">${cnt} шт.</span></div>`
-      ).join('')}
+        `<div class="stat-row"><span>${esc(vol)} ГБ</span><span class="count" style="color:var(--red)">${cnt} шт.</span></div>`).join('')}
     </div>
   `;
 
-  if (sortedDates.length > 0) {
-    requestAnimationFrame(() => drawChart(sortedDates));
-  }
+  if (sortedDates.length > 0) requestAnimationFrame(() => drawChart(sortedDates));
 }
 
 function drawChart(entries) {
@@ -881,10 +789,8 @@ function drawChart(entries) {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
   const W = rect.width, H = rect.height;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.width = W + 'px';
-  canvas.style.height = H + 'px';
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, W, H);
@@ -897,18 +803,12 @@ function drawChart(entries) {
   const stepVal = Math.ceil(maxVal / steps);
   const yMax = stepVal * steps;
 
-  ctx.strokeStyle = '#E5E7EB';
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '11px -apple-system, sans-serif';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#E5E7EB'; ctx.fillStyle = '#9CA3AF';
+  ctx.font = '11px -apple-system, sans-serif'; ctx.lineWidth = 1;
   for (let i = 0; i <= steps; i++) {
     const y = padT + chartH - (i / steps) * chartH;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(W - padR, y);
-    ctx.stroke();
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillText(String(i * stepVal), padL - 6, y);
   }
 
@@ -919,8 +819,7 @@ function drawChart(entries) {
     const barH = (val / yMax) * chartH;
     const y = padT + chartH - barH;
     const grad = ctx.createLinearGradient(0, y, 0, y + barH);
-    grad.addColorStop(0, '#3B82F6');
-    grad.addColorStop(1, '#2563EB');
+    grad.addColorStop(0, '#3B82F6'); grad.addColorStop(1, '#2563EB');
     ctx.fillStyle = grad;
     ctx.beginPath();
     const r = Math.min(6, barW / 2);
@@ -930,49 +829,33 @@ function drawChart(entries) {
     ctx.lineTo(x + barW - r, y);
     ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
     ctx.lineTo(x + barW, y + barH);
-    ctx.closePath();
-    ctx.fill();
+    ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = '#111827';
-    ctx.font = 'bold 11px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#111827'; ctx.font = 'bold 11px -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillText(String(val), x + barW / 2, y - 4);
-
-    ctx.fillStyle = '#6B7280';
-    ctx.font = '10px -apple-system, sans-serif';
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px -apple-system, sans-serif';
     ctx.textBaseline = 'top';
     ctx.fillText(label, x + barW / 2, padT + chartH + 6);
   });
 }
 
-function copySerial(sn) {
-  navigator.clipboard?.writeText(sn).then(() => toast('Серийник скопирован'));
-}
+// ===== ACTION SHEETS =====
+function copySerial(sn) { navigator.clipboard?.writeText(sn).then(() => toast('Серийник скопирован')); }
 
 function openStatusSheet(serial) {
   const sheet = document.getElementById('sheet');
-  const options = [
-    'В наличии',
-    'Продан (едет)',
-    'Продан (завершен)',
-    'В наличии (тревога)',
-    'В работе',
-  ];
-  sheet.innerHTML = `
-    <h3>Выбрать статус</h3>
-    ${options.map(txt => `<div class="sheet-item" onclick="closeSheet(); updateStatus('${esc(serial)}', '${txt}')">${txt}</div>`).join('')}
-  `;
+  const options = ['В наличии', 'Продан (едет)', 'Продан (завершен)', 'В наличии (тревога)', 'В работе'];
+  sheet.innerHTML = `<h3>Выбрать статус</h3>` +
+    options.map(txt => `<div class="sheet-item" onclick="closeSheet(); updateStatus('${esc(serial)}', '${txt}')">${txt}</div>`).join('');
   document.getElementById('overlay').classList.add('show');
 }
 
 function openPlatformSheet(serial, action) {
   const sheet = document.getElementById('sheet');
   const opts = ['Авито', 'Вб', 'Авито/Вб'];
-  sheet.innerHTML = `
-    <h3>Выбрать площадку</h3>
-    ${opts.map(txt => `<div class="sheet-item" onclick="closeSheet(); updatePlatform('${esc(serial)}', '${action}', '${txt}')">${txt}</div>`).join('')}
-  `;
+  sheet.innerHTML = `<h3>Выбрать площадку</h3>` +
+    opts.map(txt => `<div class="sheet-item" onclick="closeSheet(); updatePlatform('${esc(serial)}', '${action}', '${txt}')">${txt}</div>`).join('');
   document.getElementById('overlay').classList.add('show');
 }
 
@@ -988,8 +871,7 @@ function openDiscount(serial, pct, price) {
     <div class="sheet-btns">
       <button class="btn-cancel" onclick="closeSheet()">Отмена</button>
       <button class="btn-primary" onclick="navigator.clipboard?.writeText('${newPrice}'); closeSheet(); toast('Цена ${newPrice} скопирована')">Скопировать</button>
-    </div>
-  `;
+    </div>`;
   document.getElementById('overlay').classList.add('show');
 }
 
@@ -1005,16 +887,14 @@ function openWithdrawSheet() {
     <div class="sheet-btns">
       <button class="btn-cancel" onclick="closeSheet()">Отмена</button>
       <button class="btn-purple-2" onclick="confirmWithdraw()">Забрать</button>
-    </div>
-  `;
+    </div>`;
   window._withdrawType = 'Заработок';
   document.getElementById('overlay').classList.add('show');
 }
 
 function setWithdrawType(t) {
   window._withdrawType = t;
-  const s = document.getElementById('wdSalary');
-  const b = document.getElementById('wdBusiness');
+  const s = document.getElementById('wdSalary'), b = document.getElementById('wdBusiness');
   if (!s || !b) return;
   s.className = t === 'Заработок' ? 'btn-primary' : 'btn-cancel';
   b.className = t === 'Оборот' ? 'btn-primary' : 'btn-cancel';
@@ -1034,38 +914,125 @@ function closeSheet(e) {
   document.getElementById('overlay').classList.remove('show');
 }
 
-// ===== SWIPE BETWEEN TABS =====
-let _touchStartX = 0, _touchStartY = 0, _touchStartTime = 0;
-const SWIPE_THRESHOLD = 60;
+// ===== ИНТЕРАКТИВНЫЙ СВАЙП МЕЖДУ ВКЛАДКАМИ =====
+let _dragActive = false;
+let _dragStartX = 0, _dragStartY = 0;
+let _dragCurrentX = 0;
+let _dragLocked = false; // горизонтально залочен
+let _dragTimer = null;
 const SWIPE_MAX_TIME = 600;
+const DIR_THRESHOLD = 6; // после этого решаем — гориз. или верт.
+
+const contentEl = () => document.getElementById('content');
+
+function beginDrag(x, y) {
+  _dragStartX = x;
+  _dragStartY = y;
+  _dragCurrentX = x;
+  _dragActive = true;
+  _dragLocked = false;
+  _dragTimer = Date.now();
+}
+
+function moveDrag(x, y) {
+  if (!_dragActive) return;
+  const dx = x - _dragStartX;
+  const dy = y - _dragStartY;
+
+  if (!_dragLocked) {
+    if (Math.abs(dx) < DIR_THRESHOLD && Math.abs(dy) < DIR_THRESHOLD) return;
+    // Горизонтальный свайп?
+    if (Math.abs(dx) > Math.abs(dy)) {
+      _dragLocked = true;
+      // Запрещаем вертикальный скролл на время свайпа
+      document.body.style.overflowY = 'hidden';
+    } else {
+      _dragActive = false;
+      return;
+    }
+  }
+
+  _dragCurrentX = x;
+  const el = contentEl();
+  // Сопротивление на краях (нельзя свайпать за пределы первого/последнего таба)
+  let translate = dx;
+  if (state.selectedTab === 0 && dx > 0) translate = dx * 0.25;
+  if (state.selectedTab === 3 && dx < 0) translate = dx * 0.25;
+
+  el.style.transition = 'none';
+  el.style.transform = `translateX(${translate}px)`;
+}
+
+function endDrag() {
+  if (!_dragActive) return;
+  _dragActive = false;
+  document.body.style.overflowY = '';
+
+  if (!_dragLocked) return;
+  _dragLocked = false;
+
+  const dx = _dragCurrentX - _dragStartX;
+  const dt = Date.now() - _dragTimer;
+  const el = contentEl();
+  const W = window.innerWidth;
+  const velocity = Math.abs(dx) / Math.max(dt, 1); // px/ms
+
+  // Порог: либо прошли 30% ширины, либо быстрый свайп
+  const passed = Math.abs(dx) > W * 0.30 || (velocity > 0.5 && Math.abs(dx) > 40);
+
+  let targetTab = state.selectedTab;
+  if (passed) {
+    if (dx < 0 && state.selectedTab < 3) targetTab = state.selectedTab + 1;
+    else if (dx > 0 && state.selectedTab > 0) targetTab = state.selectedTab - 1;
+  }
+
+  if (targetTab === state.selectedTab) {
+    // Возврат на место
+    el.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = 'translateX(0)';
+    setTimeout(() => { el.style.transition = ''; }, 260);
+    return;
+  }
+
+  // Переключаем вкладку и доезжаем
+  const dir = targetTab > state.selectedTab ? 'right' : 'left';
+  // Сброс трансформа и рендер новой вкладки
+  el.style.transition = 'none';
+  el.style.transform = 'translateX(0)';
+  state.selectedTab = targetTab;
+  state.searchQuery = '';
+  render();
+
+  // Теперь новая вкладка въезжает с нужной стороны (плавно доезжает)
+  requestAnimationFrame(() => {
+    el.style.transition = '';
+    el.classList.remove('finish-right', 'finish-left');
+    void el.offsetWidth;
+    el.classList.add(dir === 'right' ? 'finish-right' : 'finish-left');
+    setTimeout(() => el.classList.remove('finish-right', 'finish-left'), 340);
+  });
+}
 
 document.addEventListener('touchstart', e => {
   if (document.getElementById('overlay').classList.contains('show')) return;
   if (e.touches.length !== 1) return;
-  _touchStartX = e.touches[0].clientX;
-  _touchStartY = e.touches[0].clientY;
-  _touchStartTime = Date.now();
-}, { passive: true });
-
-document.addEventListener('touchend', e => {
-  if (document.getElementById('overlay').classList.contains('show')) return;
-  if (e.changedTouches.length !== 1) return;
-  const dx = e.changedTouches[0].clientX - _touchStartX;
-  const dy = e.changedTouches[0].clientY - _touchStartY;
-  const dt = Date.now() - _touchStartTime;
-
-  if (dt > SWIPE_MAX_TIME) return;
-  if (Math.abs(dx) < SWIPE_THRESHOLD) return;
-  if (Math.abs(dy) > Math.abs(dx)) return;
-
-  const tag = (e.target && e.target.tagName) || '';
+  const t = e.target;
+  const tag = (t && t.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-  if (dx < 0) switchTab(state.selectedTab + 1, 'right');
-  else switchTab(state.selectedTab - 1, 'left');
+  beginDrag(e.touches[0].clientX, e.touches[0].clientY);
 }, { passive: true });
 
-// ===== PULL TO REFRESH =====
+document.addEventListener('touchmove', e => {
+  if (!_dragActive) return;
+  if (e.touches.length !== 1) return;
+  if (_dragLocked) e.preventDefault(); // блокируем скролл, если уже свайпаем
+  moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+document.addEventListener('touchend', endDrag, { passive: true });
+document.addEventListener('touchcancel', endDrag, { passive: true });
+
+// ===== PULL-TO-REFRESH =====
 let _pullStartY = 0, _pullActive = false, _pullDist = 0;
 const PULL_THRESHOLD = 70;
 
@@ -1080,24 +1047,19 @@ document.addEventListener('touchstart', e => {
 
 document.addEventListener('touchmove', e => {
   if (!_pullActive) return;
+  if (_dragLocked) return;
   const dy = e.touches[0].clientY - _pullStartY;
   if (dy > 0) {
     _pullDist = dy;
-    if (dy > 20) {
-      const ptr = document.getElementById('ptr');
-      ptr.classList.add('show');
-    }
+    if (dy > 20) document.getElementById('ptr').classList.add('show');
   }
 }, { passive: true });
 
 document.addEventListener('touchend', e => {
   if (!_pullActive) return;
   _pullActive = false;
-  if (_pullDist >= PULL_THRESHOLD) {
-    loadData(true);
-  } else {
-    document.getElementById('ptr').classList.remove('show');
-  }
+  if (_pullDist >= PULL_THRESHOLD) loadData(true);
+  else document.getElementById('ptr').classList.remove('show');
   _pullDist = 0;
 }, { passive: true });
 
@@ -1110,21 +1072,17 @@ function startAutoRefresh() {
     const searchInput = document.getElementById('searchInput');
     if (searchInput && document.activeElement === searchInput) return;
     if (document.getElementById('overlay').classList.contains('show')) return;
+    if (_dragActive) return;
     loadData();
   }, 30000);
 }
 
 function stopAutoRefresh() {
-  if (_autoRefreshTimer) {
-    clearInterval(_autoRefreshTimer);
-    _autoRefreshTimer = null;
-  }
+  if (_autoRefreshTimer) { clearInterval(_autoRefreshTimer); _autoRefreshTimer = null; }
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    loadData();
-  }
+  if (document.visibilityState === 'visible') loadData();
 });
 
 // ===== INIT =====
