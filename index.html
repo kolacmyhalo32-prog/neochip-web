@@ -34,7 +34,6 @@ html, body {
 }
 body { padding-bottom: calc(64px + var(--safe-bottom)); }
 
-/* Header */
 .header {
   position: sticky; top: 0; z-index: 100;
   padding: calc(var(--safe-top) + 12px) 16px 12px;
@@ -52,13 +51,11 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 .refresh-btn:active { transform: scale(0.92); }
 
-/* Content */
 .content { padding: 16px; }
 .tab-pane { display: none; }
 .tab-pane.active { display: block; animation: fadeIn 0.2s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* Search */
 .search-wrap { position: relative; margin-bottom: 12px; }
 .search-input {
   width: 100%; padding: 12px 12px 12px 40px;
@@ -69,7 +66,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .search-input:focus { border-color: var(--primary); }
 .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
 
-/* Summary card */
 .summary-card {
   border-radius: 16px; padding: 20px; margin-bottom: 16px;
   color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);
@@ -82,7 +78,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .summary-card .col { display: flex; flex-direction: column; }
 .summary-card .col.right { align-items: flex-end; }
 
-/* Budget row */
 .budget-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
 .budget-mini {
   border-radius: 16px; padding: 16px; color: #fff;
@@ -93,7 +88,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .budget-mini .l { font-size: 12px; opacity: 0.85; }
 .budget-mini .v { font-size: 20px; font-weight: 700; margin-top: 4px; }
 
-/* Card (disk) */
 .disk-card {
   background: var(--surface); border-radius: 16px;
   padding: 16px; margin-bottom: 12px;
@@ -120,14 +114,12 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .days-red { color: var(--red); }
 .disk-volume { color: var(--text-dim); font-weight: 500; font-size: 14px; }
 
-/* Platform chips */
 .platforms { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .chip-k { background: #E0F2FE; color: #0369A1; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .chip-b { background: #FCE7F3; color: #BE185D; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .chip-x { cursor: pointer; font-weight: 700; opacity: 0.7; }
 .chip-add { color: var(--text-dim); font-size: 11px; cursor: pointer; padding: 4px 8px; }
 
-/* Discount button */
 .discount-btn {
   width: 100%; margin-top: 12px; padding: 10px;
   border: none; border-radius: 8px; font-weight: 700; font-size: 14px;
@@ -136,7 +128,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .discount-btn.orange { background: rgba(255,160,0,0.1); color: var(--orange); }
 .discount-btn.red { background: rgba(239,68,68,0.1); color: var(--red); }
 
-/* Track box */
 .track-box {
   margin-top: 12px; padding: 10px; border-radius: 8px;
   background: var(--surface-2); display: flex; justify-content: space-between;
@@ -145,7 +136,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .track-num { color: var(--primary); font-weight: 500; }
 .track-date { color: var(--text-dim); font-size: 12px; }
 
-/* Buttons */
 .btn-purple {
   width: 100%; padding: 14px; border: none; border-radius: 12px;
   background: #9C27B0; color: #fff; font-weight: 700; font-size: 16px;
@@ -153,7 +143,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 .btn-purple:active { transform: scale(0.98); }
 
-/* Bottom nav */
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
   background: rgba(255,255,255,0.92);
@@ -170,7 +159,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .nav-item.active { color: var(--primary); }
 .nav-item .icon { font-size: 22px; line-height: 1; }
 
-/* Loading */
 .loading {
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; padding: 80px 0; gap: 16px;
@@ -182,7 +170,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Modal / sheet */
 .overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.4);
   z-index: 200; display: none; align-items: flex-end;
@@ -219,7 +206,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-purple-2 { background: #9C27B0; color: #fff; }
 
-/* Stats */
 .section-title { font-weight: 700; font-size: 18px; margin: 8px 0 12px; }
 .section-title.primary { color: var(--primary); }
 .section-title.red { color: var(--red); }
@@ -235,7 +221,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .stat-row .count { font-weight: 700; }
 .chart-wrap { height: 250px; position: relative; }
 
-/* Toast */
 .toast {
   position: fixed; left: 50%; bottom: calc(80px + var(--safe-bottom));
   transform: translateX(-50%) translateY(20px);
@@ -246,7 +231,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Pull to refresh */
 .ptr {
   position: fixed; top: calc(var(--safe-top) + 8px); left: 50%;
   transform: translateX(-50%) scale(0); z-index: 150;
@@ -296,13 +280,11 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== CONFIG =====
 const SHEET_ID = '1MQby8Zz7ZGD1GkqiULE0lEASqz4yJxRHKRqXu8OkwsI';
 const CSV_SKLAD = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
 const CSV_VYR = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1324217853`;
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGycq2RUGPugfqkFXtBrJvDRVyleawRjsITfqXorwJaApZMzmMHOHPzFxDhTauYaUqbQ/exec';
 
-// ===== STATE =====
 let state = {
   disks: [],
   withdrawnBusiness: 0,
@@ -312,7 +294,6 @@ let state = {
   isLoading: true,
 };
 
-// ===== UTILS =====
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -342,7 +323,6 @@ function parseCSVLine(line) {
   return line.split(re).map(s => s.replace(/"/g, '').trim());
 }
 
-// ===== DATA LOADING =====
 async function loadData(showToast = false) {
   if (showToast) document.getElementById('ptr').classList.add('show');
   try {
@@ -372,7 +352,6 @@ async function loadData(showToast = false) {
     }
     state.disks = disks;
 
-    // Выручка
     try {
       const resVyr = await fetch(CSV_VYR, { cache: 'no-store' });
       const vtext = await resVyr.text();
@@ -391,7 +370,6 @@ async function loadData(showToast = false) {
       state.withdrawnSalary = sSum;
     } catch (e) { console.warn('vyr', e); }
 
-    // Кэш
     localStorage.setItem('neochip_cache', JSON.stringify({
       disks: state.disks,
       withdrawnBusiness: state.withdrawnBusiness,
@@ -423,7 +401,6 @@ async function loadData(showToast = false) {
   }
 }
 
-// ===== API (write) =====
 async function apiPost(payload) {
   try {
     await fetch(SCRIPT_URL, {
@@ -460,13 +437,12 @@ async function withdrawMoney(amount, comment) {
   setTimeout(() => loadData(), 1500);
 }
 
-// ===== TABS =====
 function switchTab(n) {
   state.selectedTab = n;
+  state.searchQuery = '';
   render();
 }
 
-// ===== RENDER =====
 function render() {
   const tab = state.selectedTab;
   const titles = ['Мой Склад', 'Доставка', 'Бюджет', 'Статистика'];
@@ -485,7 +461,6 @@ function render() {
   else if (tab === 3) renderStats(content);
 }
 
-// ===== DISK CARD =====
 function diskCardHTML(d, showTrack) {
   const today = new Date();
   let days = 0, border = '', textColor = '', discount = 0;
@@ -542,8 +517,9 @@ function diskCardHTML(d, showTrack) {
   `;
 }
 
-// ===== WAREHOUSE =====
+// ===== WAREHOUSE (с исправленным поиском) =====
 let _searchTimeout = null;
+
 function renderWarehouse(root) {
   let list = state.disks.filter(d => d.status.toLowerCase().includes('наличии'));
   if (state.searchQuery) {
@@ -552,7 +528,7 @@ function renderWarehouse(root) {
   }
   const totalValue = list.reduce((s, d) => s + parseNum(d.price), 0);
 
-  // Если поле поиска уже есть — обновляем только список и счётчики (не трогаем input!)
+  // Если поле поиска уже есть — обновляем только список и счётчики
   const existingInput = document.getElementById('searchInput');
   if (existingInput) {
     document.getElementById('whCount').textContent = `${list.length} шт.`;
@@ -563,7 +539,6 @@ function renderWarehouse(root) {
     return;
   }
 
-  // Первая отрисовка — создаём всё
   root.innerHTML = `
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
@@ -589,12 +564,10 @@ function renderWarehouse(root) {
 
 function onSearchInput(val) {
   state.searchQuery = val;
-  // Небольшая задержка, чтобы не дёргать перерисовку на каждый символ
   clearTimeout(_searchTimeout);
   _searchTimeout = setTimeout(() => render(), 150);
 }
 
-// ===== DELIVERY =====
 function renderDelivery(root) {
   const shipping = state.disks.filter(d => d.status.toLowerCase().includes('едет'));
   const total = shipping.reduce((s, d) => s + parseNum(d.price), 0);
@@ -613,7 +586,6 @@ function renderDelivery(root) {
   `;
 }
 
-// ===== BUDGET =====
 function renderBudget(root) {
   const completed = state.disks.filter(d => d.status.toLowerCase().includes('завершен'));
   const totalProfit = completed.reduce((s, d) => s + parseNum(d.price), 0);
@@ -681,7 +653,6 @@ function renderBudget(root) {
   `;
 }
 
-// ===== STATS =====
 function renderStats(root) {
   const normalStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && !d.status.toLowerCase().includes('тревога'));
   const alarmStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && d.status.toLowerCase().includes('тревога'));
@@ -755,7 +726,6 @@ function renderStats(root) {
   }
 }
 
-// Простой bar chart на canvas (без внешних библиотек — работает офлайн)
 function drawChart(entries) {
   const canvas = document.getElementById('salesChart');
   if (!canvas) return;
@@ -778,7 +748,6 @@ function drawChart(entries) {
   const stepVal = Math.ceil(maxVal / steps);
   const yMax = stepVal * steps;
 
-  // Горизонтальная сетка
   ctx.strokeStyle = '#E5E7EB';
   ctx.fillStyle = '#9CA3AF';
   ctx.font = '11px -apple-system, sans-serif';
@@ -794,7 +763,6 @@ function drawChart(entries) {
     ctx.fillText(String(i * stepVal), padL - 6, y);
   }
 
-  // Бары
   const barW = Math.min(40, chartW / entries.length * 0.7);
   const gap = (chartW - barW * entries.length) / (entries.length + 1);
   entries.forEach(([label, val], i) => {
@@ -816,14 +784,12 @@ function drawChart(entries) {
     ctx.closePath();
     ctx.fill();
 
-    // Значение над баром
     ctx.fillStyle = '#111827';
     ctx.font = 'bold 11px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(String(val), x + barW / 2, y - 4);
 
-    // Подпись
     ctx.fillStyle = '#6B7280';
     ctx.font = '10px -apple-system, sans-serif';
     ctx.textBaseline = 'top';
@@ -831,7 +797,6 @@ function drawChart(entries) {
   });
 }
 
-// ===== ACTIONS =====
 function copySerial(sn) {
   navigator.clipboard?.writeText(sn).then(() => toast('Серийник скопирован'));
 }
@@ -839,15 +804,15 @@ function copySerial(sn) {
 function openStatusSheet(serial) {
   const sheet = document.getElementById('sheet');
   const options = [
-    ['В наличии', 'наличии'],
-    ['Продан (едет)', 'едет'],
-    ['Продан (завершен)', 'завершен'],
-    ['В наличии (тревога)', 'тревога'],
-    ['В работе', 'работе'],
+    'В наличии',
+    'Продан (едет)',
+    'Продан (завершен)',
+    'В наличии (тревога)',
+    'В работе',
   ];
   sheet.innerHTML = `
     <h3>Выбрать статус</h3>
-    ${options.map(([txt]) => `<div class="sheet-item" onclick="closeSheet(); updateStatus('${esc(serial)}', '${txt}')">${txt}</div>`).join('')}
+    ${options.map(txt => `<div class="sheet-item" onclick="closeSheet(); updateStatus('${esc(serial)}', '${txt}')">${txt}</div>`).join('')}
   `;
   document.getElementById('overlay').classList.add('show');
 }
@@ -920,15 +885,12 @@ function closeSheet(e) {
   document.getElementById('overlay').classList.remove('show');
 }
 
-// ===== INIT =====
 loadData();
 
-// Перерисовка графика при ресайзе
 window.addEventListener('resize', () => {
   if (state.selectedTab === 3 && !state.isLoading) render();
 });
 
-// Service worker
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
