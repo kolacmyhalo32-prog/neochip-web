@@ -34,6 +34,7 @@ html, body {
 }
 body { padding-bottom: calc(64px + var(--safe-bottom)); }
 
+/* ===== HEADER ===== */
 .header {
   position: sticky; top: 0; z-index: 100;
   padding: calc(var(--safe-top) + 12px) 16px 12px;
@@ -48,14 +49,41 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
   background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   font-size: 18px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s;
 }
+.refresh-btn.spin { animation: spin 0.8s linear; }
 .refresh-btn:active { transform: scale(0.92); }
 
-.content { padding: 16px; }
+/* ===== CONTENT ===== */
+.content { padding: 16px; overflow-x: hidden; }
 .tab-pane { display: none; }
-.tab-pane.active { display: block; animation: fadeIn 0.2s; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.tab-pane.active { display: block; animation: tabIn 0.22s cubic-bezier(0.32,0.72,0,1); }
+@keyframes tabIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
+/* ===== SWIPE-TO-REFRESH ===== */
+.ptr {
+  position: fixed; top: calc(var(--safe-top) + 8px); left: 50%;
+  transform: translateX(-50%) scale(0); z-index: 150;
+  background: var(--surface); border-radius: 50%;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  transition: transform 0.2s, opacity 0.2s;
+  opacity: 0;
+}
+.ptr.show { transform: translateX(-50%) scale(1); opacity: 1; }
+.ptr .spinner { width: 20px; height: 20px; border-width: 2px; }
+.ptr-progress {
+  position: fixed; top: calc(var(--safe-top) + 20px); left: 50%;
+  transform: translateX(-50%); z-index: 149;
+  width: 44px; height: 44px; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.ptr-progress.show { opacity: 1; }
+
+/* ===== SEARCH ===== */
 .search-wrap { position: relative; margin-bottom: 12px; }
 .search-input {
   width: 100%; padding: 12px 12px 12px 40px;
@@ -66,6 +94,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .search-input:focus { border-color: var(--primary); }
 .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); }
 
+/* ===== SUMMARY CARD ===== */
 .summary-card {
   border-radius: 16px; padding: 20px; margin-bottom: 16px;
   color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.25);
@@ -78,16 +107,99 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .summary-card .col { display: flex; flex-direction: column; }
 .summary-card .col.right { align-items: flex-end; }
 
-.budget-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-.budget-mini {
-  border-radius: 16px; padding: 16px; color: #fff;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+/* ===== BANK-STYLE BUDGET ===== */
+.bank-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 22px;
+  margin-bottom: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #3B82F6 100%);
+  box-shadow: 0 10px 30px rgba(37,99,235,0.35);
+  overflow: hidden;
 }
-.budget-mini.blue { background: linear-gradient(135deg, #2563EB, #3B82F6); }
-.budget-mini.green { background: linear-gradient(135deg, #10B981, #059669); }
-.budget-mini .l { font-size: 12px; opacity: 0.85; }
-.budget-mini .v { font-size: 20px; font-weight: 700; margin-top: 4px; }
+.bank-card::before {
+  content: '';
+  position: absolute; right: -40px; top: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+  border-radius: 50%;
+}
+.bank-card::after {
+  content: '';
+  position: absolute; left: -60px; bottom: -60px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+  border-radius: 50%;
+}
+.bank-card .bc-top {
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative; z-index: 1;
+}
+.bank-card .bc-label { font-size: 12px; opacity: 0.8; letter-spacing: 0.5px; text-transform: uppercase; }
+.bank-card .bc-chip {
+  width: 38px; height: 28px; border-radius: 6px;
+  background: linear-gradient(135deg, #FCD34D, #F59E0B);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+  position: relative;
+}
+.bank-card .bc-chip::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 12px; height: 12px; border: 1px solid rgba(0,0,0,0.2);
+  border-radius: 3px; transform: translate(-50%, -50%);
+}
+.bank-card .bc-balance {
+  font-size: 34px; font-weight: 800; margin-top: 10px; letter-spacing: -0.5px;
+  position: relative; z-index: 1;
+}
+.bank-card .bc-sub {
+  font-size: 13px; opacity: 0.85; margin-top: 4px;
+  position: relative; z-index: 1;
+}
+.bank-card .bc-bottom {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 18px; position: relative; z-index: 1;
+}
+.bank-card .bc-number { font-size: 14px; letter-spacing: 2px; opacity: 0.85; }
+.bank-card .bc-holder { font-size: 12px; opacity: 0.75; text-align: right; }
 
+.bank-mini-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
+}
+.bank-mini {
+  border-radius: 18px; padding: 16px; color: #fff;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  position: relative; overflow: hidden;
+}
+.bank-mini.blue { background: linear-gradient(135deg, #2563EB, #3B82F6); }
+.bank-mini.green { background: linear-gradient(135deg, #10B981, #059669); }
+.bank-mini::before {
+  content: ''; position: absolute; right: -30px; top: -30px;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+}
+.bank-mini .l { font-size: 11px; opacity: 0.85; position: relative; z-index: 1; }
+.bank-mini .v { font-size: 19px; font-weight: 700; margin-top: 4px; position: relative; z-index: 1; }
+
+.bank-actions { display: flex; gap: 10px; margin-bottom: 18px; }
+.bank-action {
+  flex: 1; background: var(--surface); border: none;
+  border-radius: 16px; padding: 14px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text); font-family: inherit;
+  cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: transform 0.15s;
+}
+.bank-action:active { transform: scale(0.96); }
+.bank-action .ico {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.bank-action.purple .ico { background: rgba(156,39,176,0.12); color: #9C27B0; }
+.bank-action.blue .ico { background: rgba(37,99,235,0.12); color: var(--primary); }
+
+/* ===== DISK CARD ===== */
 .disk-card {
   background: var(--surface); border-radius: 16px;
   padding: 16px; margin-bottom: 12px;
@@ -136,13 +248,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .track-num { color: var(--primary); font-weight: 500; }
 .track-date { color: var(--text-dim); font-size: 12px; }
 
-.btn-purple {
-  width: 100%; padding: 14px; border: none; border-radius: 12px;
-  background: #9C27B0; color: #fff; font-weight: 700; font-size: 16px;
-  cursor: pointer; font-family: inherit; margin-bottom: 16px;
-}
-.btn-purple:active { transform: scale(0.98); }
-
+/* ===== BOTTOM NAV ===== */
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
   background: rgba(255,255,255,0.92);
@@ -155,10 +261,13 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   font-size: 11px; color: var(--text-dim); cursor: pointer;
   font-family: inherit;
+  transition: color 0.2s;
 }
 .nav-item.active { color: var(--primary); }
-.nav-item .icon { font-size: 22px; line-height: 1; }
+.nav-item .icon { font-size: 22px; line-height: 1; transition: transform 0.2s; }
+.nav-item.active .icon { transform: scale(1.1); }
 
+/* ===== LOADING ===== */
 .loading {
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; padding: 80px 0; gap: 16px;
@@ -170,6 +279,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ===== MODAL / SHEET ===== */
 .overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.4);
   z-index: 200; display: none; align-items: flex-end;
@@ -206,6 +316,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-purple-2 { background: #9C27B0; color: #fff; }
 
+/* ===== STATS ===== */
 .section-title { font-weight: 700; font-size: 18px; margin: 8px 0 12px; }
 .section-title.primary { color: var(--primary); }
 .section-title.red { color: var(--red); }
@@ -221,6 +332,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .stat-row .count { font-weight: 700; }
 .chart-wrap { height: 250px; position: relative; }
 
+/* ===== TOAST ===== */
 .toast {
   position: fixed; left: 50%; bottom: calc(80px + var(--safe-bottom));
   transform: translateX(-50%) translateY(20px);
@@ -231,17 +343,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.ptr {
-  position: fixed; top: calc(var(--safe-top) + 8px); left: 50%;
-  transform: translateX(-50%) scale(0); z-index: 150;
-  background: var(--surface); border-radius: 50%;
-  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  transition: transform 0.2s;
-}
-.ptr.show { transform: translateX(-50%) scale(1); }
-.ptr .spinner { width: 20px; height: 20px; border-width: 2px; }
-
 .empty { text-align: center; color: var(--text-dim); padding: 40px 0; }
 </style>
 </head>
@@ -249,7 +350,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 
 <div class="header">
   <h1 id="headerTitle">Мой Склад</h1>
-  <button class="refresh-btn" onclick="loadData(true)">↻</button>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadData(true)">↻</button>
 </div>
 
 <div class="ptr" id="ptr"><div class="spinner"></div></div>
@@ -324,7 +425,12 @@ function parseCSVLine(line) {
 }
 
 async function loadData(showToast = false) {
-  if (showToast) document.getElementById('ptr').classList.add('show');
+  if (showToast) {
+    document.getElementById('ptr').classList.add('show');
+    const btn = document.getElementById('refreshBtn');
+    if (btn) btn.classList.add('spin');
+    setTimeout(() => btn && btn.classList.remove('spin'), 800);
+  }
   try {
     const resSklad = await fetch(CSV_SKLAD, { cache: 'no-store' });
     const text = await resSklad.text();
@@ -391,7 +497,7 @@ async function loadData(showToast = false) {
         state.withdrawnSalary = c.withdrawnSalary || 0;
         state.isLoading = false;
         render();
-        toast('Офлайн — показаны сохранённые данные');
+        if (showToast) toast('Офлайн — сохранённые данные');
       } catch {}
     } else {
       document.getElementById('content').innerHTML = `<div class="empty">Нет сети и нет кэша.<br>Подключитесь к интернету.</div>`;
@@ -438,6 +544,8 @@ async function withdrawMoney(amount, comment) {
 }
 
 function switchTab(n) {
+  if (n < 0 || n > 3) return;
+  if (state.selectedTab === n) return;
   state.selectedTab = n;
   state.searchQuery = '';
   render();
@@ -455,6 +563,10 @@ function render() {
     content.innerHTML = '<div class="loading"><div class="spinner"></div><div>Загрузка...</div></div>';
     return;
   }
+  // Сбрасываем скролл при переключении вкладки
+  content.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
   if (tab === 0) renderWarehouse(content);
   else if (tab === 1) renderDelivery(content);
   else if (tab === 2) renderBudget(content);
@@ -517,7 +629,7 @@ function diskCardHTML(d, showTrack) {
   `;
 }
 
-// ===== WAREHOUSE (с исправленным поиском) =====
+// ===== WAREHOUSE =====
 let _searchTimeout = null;
 
 function renderWarehouse(root) {
@@ -528,7 +640,6 @@ function renderWarehouse(root) {
   }
   const totalValue = list.reduce((s, d) => s + parseNum(d.price), 0);
 
-  // Если поле поиска уже есть — обновляем только список и счётчики
   const existingInput = document.getElementById('searchInput');
   if (existingInput) {
     document.getElementById('whCount').textContent = `${list.length} шт.`;
@@ -586,6 +697,7 @@ function renderDelivery(root) {
   `;
 }
 
+// ===== BANK-STYLE BUDGET =====
 function renderBudget(root) {
   const completed = state.disks.filter(d => d.status.toLowerCase().includes('завершен'));
   const totalProfit = completed.reduce((s, d) => s + parseNum(d.price), 0);
@@ -607,24 +719,45 @@ function renderBudget(root) {
   const balanceBusiness = baseBusiness - state.withdrawnBusiness;
   const totalBalance = balanceBusiness + balanceSalary;
 
+  // Форматируем номер карты как «•••• 2025»
+  const year = new Date().getFullYear();
+
   root.innerHTML = `
-    <div class="budget-row">
-      <div class="budget-mini blue">
+    <div class="bank-card">
+      <div class="bc-top">
+        <div class="bc-label">NeoChip Balance</div>
+        <div class="bc-chip"></div>
+      </div>
+      <div class="bc-balance">${Math.round(totalBalance).toLocaleString('ru-RU')} ₽</div>
+      <div class="bc-sub">Общий баланс</div>
+      <div class="bc-bottom">
+        <div class="bc-number">•••• •••• •••• ${year}</div>
+        <div class="bc-holder">NE OCHIP<br>${new Date().toLocaleDateString('ru-RU')}</div>
+      </div>
+    </div>
+
+    <div class="bank-mini-row">
+      <div class="bank-mini blue">
         <div class="l">Оборот</div>
-        <div class="v">${Math.round(balanceBusiness)} ₽</div>
+        <div class="v">${Math.round(balanceBusiness).toLocaleString('ru-RU')} ₽</div>
       </div>
-      <div class="budget-mini green">
+      <div class="bank-mini green">
         <div class="l">Заработок</div>
-        <div class="v">${Math.round(balanceSalary)} ₽</div>
+        <div class="v">${Math.round(balanceSalary).toLocaleString('ru-RU')} ₽</div>
       </div>
     </div>
-    <div class="white-card" style="display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div style="font-size:12px;color:var(--text-dim)">Общий баланс</div>
-        <div style="font-size:28px;font-weight:700">${Math.round(totalBalance)} ₽</div>
-      </div>
+
+    <div class="bank-actions">
+      <button class="bank-action purple" onclick="openWithdrawSheet()">
+        <div class="ico">💳</div>
+        <div>Забрать</div>
+      </button>
+      <button class="bank-action blue" onclick="switchTab(3)">
+        <div class="ico">📊</div>
+        <div>Статистика</div>
+      </button>
     </div>
-    <button class="btn-purple" onclick="openWithdrawSheet()">💳 Забрать средства</button>
+
     <div class="section-title">Детализация по завершённым:</div>
     ${completed.length === 0 ? '<div class="empty">Пока нет завершённых</div>' : completed.map(d => {
       const price = parseNum(d.price);
@@ -635,16 +768,16 @@ function renderBudget(root) {
             <div class="disk-volume">${esc(d.volume)} ГБ</div>
           </div>
           <div style="font-size:14px;color:var(--text-dim);margin:8px 0">
-            Цена: ${Math.round(price)} ₽
+            Цена: ${Math.round(price).toLocaleString('ru-RU')} ₽
           </div>
           <div style="display:flex;justify-content:space-between">
             <div>
               <div style="font-size:11px;color:var(--text-dim)">Оборот</div>
-              <div style="font-size:14px;font-weight:700;color:var(--primary)">${Math.round(price * businessPercent)} ₽</div>
+              <div style="font-size:14px;font-weight:700;color:var(--primary)">${Math.round(price * businessPercent).toLocaleString('ru-RU')} ₽</div>
             </div>
             <div>
               <div style="font-size:11px;color:var(--text-dim)">Заработок</div>
-              <div style="font-size:14px;font-weight:700;color:var(--secondary)">${Math.round(price * salaryPercent)} ₽</div>
+              <div style="font-size:14px;font-weight:700;color:var(--secondary)">${Math.round(price * salaryPercent).toLocaleString('ru-RU')} ₽</div>
             </div>
           </div>
         </div>
@@ -653,6 +786,7 @@ function renderBudget(root) {
   `;
 }
 
+// ===== STATS =====
 function renderStats(root) {
   const normalStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && !d.status.toLowerCase().includes('тревога'));
   const alarmStock = state.disks.filter(d => d.status.toLowerCase().includes('наличии') && d.status.toLowerCase().includes('тревога'));
@@ -885,24 +1019,85 @@ function closeSheet(e) {
   document.getElementById('overlay').classList.remove('show');
 }
 
-loadData();
+// ===== SWIPE BETWEEN TABS =====
+let _touchStartX = 0, _touchStartY = 0, _touchStartTime = 0;
+const SWIPE_THRESHOLD = 60;
+const SWIPE_MAX_TIME = 600;
 
-window.addEventListener('resize', () => {
-  if (state.selectedTab === 3 && !state.isLoading) render();
-});
+document.addEventListener('touchstart', e => {
+  if (document.getElementById('overlay').classList.contains('show')) return;
+  if (e.touches.length !== 1) return;
+  _touchStartX = e.touches[0].clientX;
+  _touchStartY = e.touches[0].clientY;
+  _touchStartTime = Date.now();
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  if (document.getElementById('overlay').classList.contains('show')) return;
+  if (e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - _touchStartX;
+  const dy = e.changedTouches[0].clientY - _touchStartY;
+  const dt = Date.now() - _touchStartTime;
+
+  // Только горизонтальный свайп
+  if (dt > SWIPE_MAX_TIME) return;
+  if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+  if (Math.abs(dy) > Math.abs(dx)) return;
+
+  // Не свайпаем, если начали на поле ввода
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (dx < 0) switchTab(state.selectedTab + 1); // влево → следующая
+  else switchTab(state.selectedTab - 1);        // вправо → предыдущая
+}, { passive: true });
+
+// ===== PULL TO REFRESH =====
+let _pullStartY = 0, _pullActive = false, _pullDist = 0;
+const PULL_THRESHOLD = 70;
+
+document.addEventListener('touchstart', e => {
+  if (document.getElementById('overlay').classList.contains('show')) return;
+  if (e.touches.length !== 1) return;
+  if (window.scrollY > 0) return;
+  _pullStartY = e.touches[0].clientY;
+  _pullActive = true;
+  _pullDist = 0;
+}, { passive: true });
+
+document.addEventListener('touchmove', e => {
+  if (!_pullActive) return;
+  const dy = e.touches[0].clientY - _pullStartY;
+  if (dy > 0) {
+    _pullDist = dy;
+    if (dy > 20) {
+      const ptr = document.getElementById('ptr');
+      ptr.classList.add('show');
+    }
+  }
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  if (!_pullActive) return;
+  _pullActive = false;
+  if (_pullDist >= PULL_THRESHOLD) {
+    loadData(true);
+  } else {
+    document.getElementById('ptr').classList.remove('show');
+  }
+  _pullDist = 0;
+}, { passive: true });
+
 // ===== AUTO REFRESH =====
 let _autoRefreshTimer = null;
 
 function startAutoRefresh() {
   stopAutoRefresh();
-  // Обновляем каждые 30 секунд
   _autoRefreshTimer = setInterval(() => {
-    // Не обновляем, если пользователь сейчас ищет (клавиатура открыта)
     const searchInput = document.getElementById('searchInput');
     if (searchInput && document.activeElement === searchInput) return;
-    // Не обновляем, если открыта шторка (модальное окно)
     if (document.getElementById('overlay').classList.contains('show')) return;
-    loadData(); // без тоста, тихо
+    loadData();
   }, 30000);
 }
 
@@ -913,15 +1108,20 @@ function stopAutoRefresh() {
   }
 }
 
-// Обновляем при возврате в приложение (свернул → открыл)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    loadData(); // тихо перечитываем данные
+    loadData();
   }
 });
 
-// Запускаем автообновление после первой загрузки
+// ===== INIT =====
+loadData();
 startAutoRefresh();
+
+window.addEventListener('resize', () => {
+  if (state.selectedTab === 3 && !state.isLoading) render();
+});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
