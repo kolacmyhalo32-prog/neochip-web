@@ -2,7 +2,7 @@
   "name": "NeoChip — Склад",
   "short_name": "NeoChip",
   "description": "Управление складом дисков",
-  "start_url": "./index.html",
+  "start_url": "/neochip-web/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
