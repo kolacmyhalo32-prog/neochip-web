@@ -54,14 +54,18 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 .refresh-btn.spin { animation: spin 0.8s linear; }
 .refresh-btn:active { transform: scale(0.92); }
 
-/* ===== CONTENT ===== */
-.content { padding: 16px; overflow-x: hidden; }
-.tab-pane { display: none; }
-.tab-pane.active { display: block; animation: tabIn 0.22s cubic-bezier(0.32,0.72,0,1); }
-@keyframes tabIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* ===== CONTENT + ANIM ===== */
+.content { padding: 16px; overflow-x: hidden; position: relative; }
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+#content.anim-right { animation: slideFromRight 0.28s cubic-bezier(0.32,0.72,0,1); }
+#content.anim-left  { animation: slideFromLeft  0.28s cubic-bezier(0.32,0.72,0,1); }
 
 /* ===== SWIPE-TO-REFRESH ===== */
 .ptr {
@@ -75,13 +79,6 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 }
 .ptr.show { transform: translateX(-50%) scale(1); opacity: 1; }
 .ptr .spinner { width: 20px; height: 20px; border-width: 2px; }
-.ptr-progress {
-  position: fixed; top: calc(var(--safe-top) + 20px); left: 50%;
-  transform: translateX(-50%); z-index: 149;
-  width: 44px; height: 44px; opacity: 0; pointer-events: none;
-  transition: opacity 0.15s;
-}
-.ptr-progress.show { opacity: 1; }
 
 /* ===== SEARCH ===== */
 .search-wrap { position: relative; margin-bottom: 12px; }
@@ -109,25 +106,20 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 
 /* ===== BANK-STYLE BUDGET ===== */
 .bank-card {
-  position: relative;
-  border-radius: 22px;
-  padding: 22px;
-  margin-bottom: 18px;
+  position: relative; border-radius: 22px; padding: 22px; margin-bottom: 18px;
   color: #fff;
   background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #3B82F6 100%);
   box-shadow: 0 10px 30px rgba(37,99,235,0.35);
   overflow: hidden;
 }
 .bank-card::before {
-  content: '';
-  position: absolute; right: -40px; top: -40px;
+  content: ''; position: absolute; right: -40px; top: -40px;
   width: 180px; height: 180px;
   background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
   border-radius: 50%;
 }
 .bank-card::after {
-  content: '';
-  position: absolute; left: -60px; bottom: -60px;
+  content: ''; position: absolute; left: -60px; bottom: -60px;
   width: 160px; height: 160px;
   background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
   border-radius: 50%;
@@ -285,6 +277,7 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
   z-index: 200; display: none; align-items: flex-end;
 }
 .overlay.show { display: flex; animation: fadeIn 0.15s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .sheet {
   background: var(--surface); width: 100%;
   border-radius: 20px 20px 0 0;
@@ -360,18 +353,10 @@ body { padding-bottom: calc(64px + var(--safe-bottom)); }
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" data-tab="0" onclick="switchTab(0)">
-    <span class="icon">📦</span><span>Склад</span>
-  </button>
-  <button class="nav-item" data-tab="1" onclick="switchTab(1)">
-    <span class="icon">🚚</span><span>Доставка</span>
-  </button>
-  <button class="nav-item" data-tab="2" onclick="switchTab(2)">
-    <span class="icon">💰</span><span>Бюджет</span>
-  </button>
-  <button class="nav-item" data-tab="3" onclick="switchTab(3)">
-    <span class="icon">📊</span><span>Статистика</span>
-  </button>
+  <button class="nav-item active" data-tab="0" onclick="switchTab(0)"><span class="icon">📦</span><span>Склад</span></button>
+  <button class="nav-item" data-tab="1" onclick="switchTab(1)"><span class="icon">🚚</span><span>Доставка</span></button>
+  <button class="nav-item" data-tab="2" onclick="switchTab(2)"><span class="icon">💰</span><span>Бюджет</span></button>
+  <button class="nav-item" data-tab="3" onclick="switchTab(3)"><span class="icon">📊</span><span>Статистика</span></button>
 </nav>
 
 <div class="overlay" id="overlay" onclick="closeSheet(event)">
@@ -543,12 +528,32 @@ async function withdrawMoney(amount, comment) {
   setTimeout(() => loadData(), 1500);
 }
 
-function switchTab(n) {
+// ===== TABS + ANIMATION =====
+let _tabAnimating = false;
+
+function switchTab(n, direction) {
   if (n < 0 || n > 3) return;
   if (state.selectedTab === n) return;
+  if (_tabAnimating) return;
+
+  if (!direction) {
+    direction = n > state.selectedTab ? 'right' : 'left';
+  }
+
   state.selectedTab = n;
   state.searchQuery = '';
   render();
+
+  const content = document.getElementById('content');
+  content.classList.remove('anim-left', 'anim-right');
+  void content.offsetWidth;
+  content.classList.add(direction === 'right' ? 'anim-right' : 'anim-left');
+
+  _tabAnimating = true;
+  setTimeout(() => {
+    content.classList.remove('anim-left', 'anim-right');
+    _tabAnimating = false;
+  }, 300);
 }
 
 function render() {
@@ -563,7 +568,6 @@ function render() {
     content.innerHTML = '<div class="loading"><div class="spinner"></div><div>Загрузка...</div></div>';
     return;
   }
-  // Сбрасываем скролл при переключении вкладки
   content.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -719,7 +723,6 @@ function renderBudget(root) {
   const balanceBusiness = baseBusiness - state.withdrawnBusiness;
   const totalBalance = balanceBusiness + balanceSalary;
 
-  // Форматируем номер карты как «•••• 2025»
   const year = new Date().getFullYear();
 
   root.innerHTML = `
@@ -1039,17 +1042,15 @@ document.addEventListener('touchend', e => {
   const dy = e.changedTouches[0].clientY - _touchStartY;
   const dt = Date.now() - _touchStartTime;
 
-  // Только горизонтальный свайп
   if (dt > SWIPE_MAX_TIME) return;
   if (Math.abs(dx) < SWIPE_THRESHOLD) return;
   if (Math.abs(dy) > Math.abs(dx)) return;
 
-  // Не свайпаем, если начали на поле ввода
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-  if (dx < 0) switchTab(state.selectedTab + 1); // влево → следующая
-  else switchTab(state.selectedTab - 1);        // вправо → предыдущая
+  if (dx < 0) switchTab(state.selectedTab + 1, 'right');
+  else switchTab(state.selectedTab - 1, 'left');
 }, { passive: true });
 
 // ===== PULL TO REFRESH =====
